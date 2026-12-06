@@ -18,7 +18,8 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.Optional;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 /**
  * Tela de gerenciamento de Prontuários Médicos.
  *
@@ -32,7 +33,7 @@ import java.util.Optional;
 @org.springframework.stereotype.Component
 @NoArgsConstructor
 public class TelaProntuarios extends JFrame {
-
+    private static final Logger logger = LoggerFactory.getLogger(TelaProntuarios.class);
     @Autowired
     private PanelsFactory panelsFactory;
     @Autowired
@@ -515,20 +516,27 @@ public class TelaProntuarios extends JFrame {
             return;
         }
 
-        String resumo = prontuarioService.gerarResumoHistorico(prontuarioAtual.getId());
+        try {
+            String resumo = prontuarioService.gerarResumoHistorico(prontuarioAtual.getId());
 
-        JTextArea resumoArea = new JTextArea(resumo);
-        resumoArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        resumoArea.setEditable(false);
-        resumoArea.setLineWrap(true);
-        resumoArea.setWrapStyleWord(true);
+            JTextArea resumoArea = new JTextArea(resumo);
+            resumoArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
+            resumoArea.setEditable(false);
+            resumoArea.setLineWrap(true);
+            resumoArea.setWrapStyleWord(true);
 
-        JScrollPane scrollPane = new JScrollPane(resumoArea);
-        scrollPane.setPreferredSize(new Dimension(600, 450));
+            JScrollPane scrollPane = new JScrollPane(resumoArea);
+            scrollPane.setPreferredSize(new Dimension(600, 450));
 
-        JOptionPane.showMessageDialog(this, scrollPane,
-                "Resumo do Prontuário — " + prontuarioAtual.getPaciente().getNomeCompleto(),
-                JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, scrollPane,
+                    "Resumo do Prontuário — " + prontuarioAtual.getPaciente().getNomeCompleto(),
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (RuntimeException ex) {
+            logger.error("Erro ao gerar resumo do prontuário {}", prontuarioAtual.getId(), ex);
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível gerar o resumo do prontuário.",
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     /**
