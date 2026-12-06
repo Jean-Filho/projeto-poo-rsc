@@ -1,5 +1,6 @@
 package com.ProjetoExtensao.Projeto.view;
 
+import com.ProjetoExtensao.Projeto.exportacao.DadosRelatorio;
 import com.ProjetoExtensao.Projeto.infra.Cores;
 import com.ProjetoExtensao.Projeto.infra.PanelsFactory;
 import com.ProjetoExtensao.Projeto.models.Paciente;
@@ -70,6 +71,12 @@ public class TelaRelatorios extends JFrame {
 
     @Autowired
     private PanelsFactory panelsFactory;
+
+    @Autowired
+    private ExportacaoSwing exportacaoSwing;
+
+    private boolean relatorioIndividualGerado = false;
+    private String ultimaVacinaCalculada = null;
 
     /** Formatador de data para exibição no padrão brasileiro (dd/MM/yyyy). */
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -221,6 +228,7 @@ public class TelaRelatorios extends JFrame {
         panelBusca.add(lblCpf);
         panelBusca.add(txtCpfBusca);
         panelBusca.add(btnBuscar);
+        panelBusca.add(exportacaoSwing.criarBotaoExportar(this, this::dadosRelatorioIndividual));
         panel.add(panelBusca, BorderLayout.NORTH);
 
         // --- Painel de Dados ---
@@ -320,6 +328,7 @@ public class TelaRelatorios extends JFrame {
 
         try {
             RelatorioIndividualDTO dto = relatorioService.gerarRelatorioIndividual(cpfLimpo);
+            relatorioIndividualGerado = true;
             Paciente p = dto.getPaciente();
 
             // Preenche ficha do residente
@@ -401,6 +410,7 @@ public class TelaRelatorios extends JFrame {
         panelTopo.add(lblVacina);
         panelTopo.add(txtNomeVacina);
         panelTopo.add(btnCalcular);
+        panelTopo.add(exportacaoSwing.criarBotaoExportar(this, this::dadosPercentualVacinacao));
         panel.add(panelTopo, BorderLayout.NORTH);
 
         // --- Centro: estatísticas visuais ---
@@ -472,6 +482,7 @@ public class TelaRelatorios extends JFrame {
         try {
             long totalAtivos = pacienteService.findPacientesByAtivo(true).size();
             double pct = relatorioService.calcularPercentualVacinacao(nomeVacina);
+            ultimaVacinaCalculada = nomeVacina;
             long vacinados = Math.round((pct / 100.0) * totalAtivos);
             long naoVacinados = totalAtivos - vacinados;
 
@@ -539,6 +550,11 @@ public class TelaRelatorios extends JFrame {
         gbc.gridy = 2;
         panelEstat.add(lblTotalAtivosIncidentes, gbc);
 
+        GridBagConstraints posicaoBotao = new GridBagConstraints();
+        posicaoBotao.gridy = 3;
+        posicaoBotao.insets = new Insets(8, 8, 0, 8);
+        panelEstat.add(exportacaoSwing.criarBotaoExportar(this, this::dadosPercentualIncidentes), posicaoBotao);
+
         panel.add(panelEstat, BorderLayout.NORTH);
 
         // --- Tabela de detalhamento por tipo de evento sentinela ---
@@ -596,5 +612,37 @@ public class TelaRelatorios extends JFrame {
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Erro ao carregar dados de incidentes: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private DadosRelatorio dadosRelatorioIndividual() {
+        if (!relatorioIndividualGerado) {
+            return null;
+        }
+        return new DadosRelatorio("Relatório Individual")
+                .adicionarInformacao("Nome", lblNomeValor.getText())
+                .adicionarInformacao("CPF", lblCpfValor.getText())
+                .adicionarInformacao("Data de nascimento", lblNascValor.getText())
+                .adicionarInformacao("Situação", lblStatusValor.getText())
+                .adicionarSecao(ExportacaoSwing.secaoDaTabela("Prescrições", modeloTabelaPrescricoes))
+                .adicionarSecao(ExportacaoSwing.secaoDaTabela("Vacinas", modeloTabelaVacinas));
+    }
+
+    private DadosRelatorio dadosPercentualVacinacao() {
+        if (ultimaVacinaCalculada == null) {
+            return null;
+        }
+        DadosRelatorio dados = new DadosRelatorio("Percentual de Vacinação")
+                .adicionarInformacao("Vacina", ultimaVacinaCalculada);
+        ExportacaoSwing.adicionarTextoDoRotulo(dados, lblTotalAtivosVacina.getText());
+        ExportacaoSwing.adicionarTextoDoRotulo(dados, lblTotalVacinados.getText());
+        ExportacaoSwing.adicionarTextoDoRotulo(dados, lblTotalNaoVacinados.getText());
+        return dados;
+    }
+
+    private DadosRelatorio dadosPercentualIncidentes() {
+        DadosRelatorio dados = new DadosRelatorio("Percentual de Incidentes");
+        ExportacaoSwing.adicionarTextoDoRotulo(dados, lblTotalAtivosIncidentes.getText());
+        dados.adicionarSecao(ExportacaoSwing.secaoDaTabela("Eventos sentinela por tipo", modeloTabelaIncidentes));
+        return dados;
     }
 }
