@@ -11,6 +11,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import com.ProjetoExtensao.Projeto.repositorios.EventoSentinelaRepositorio;
+import com.ProjetoExtensao.Projeto.repositorios.VacinaRepositorio;
+import org.springframework.transaction.annotation.Transactional;;
 /**
  * Serviço responsável pela lógica de negócios dos Prontuários Médicos.
  *
@@ -31,7 +34,13 @@ public class ProntuarioService {
 
     @Autowired
     private PrescricaoRepository prescricaoRepository;
+/** Repositório de vacinas para compor o histórico vacinal no resumo. */
+    @Autowired
+    private VacinaRepositorio vacinaRepositorio;
 
+/** Repositório de eventos sentinela para compor o resumo do prontuário. */
+    @Autowired
+    private EventoSentinelaRepositorio eventoSentinelaRepositorio;
     /**
      * Lista todos os prontuários cadastrados no sistema.
      *
@@ -127,9 +136,29 @@ public class ProntuarioService {
      * @return texto formatado com o resumo
      * @throws RuntimeException se o prontuário não for encontrado
      */
-    public String gerarResumoHistorico(Long prontuarioId) {
-        Prontuario prontuario = prontuarioRepository.findById(prontuarioId)
-                .orElseThrow(() -> new RuntimeException("Prontuário não encontrado."));
-        return prontuario.gerarResumo();
-    }
+    @Transactional(readOnly = true)
+public String gerarResumoHistorico(Long prontuarioId) {
+    return gerarResumoHistorico(prontuarioId, LocalDate.now());
+}
+
+/**
+ * Gera o resumo integral do prontuário usando uma data de referência
+ * para o cálculo da idade.
+ *
+ * @param prontuarioId   ID do prontuário
+ * @param dataReferencia data base para calcular a idade do paciente
+ * @return texto formatado com o resumo integral
+ * @throws RuntimeException se o prontuário não for encontrado
+ */
+@Transactional(readOnly = true)
+public String gerarResumoHistorico(Long prontuarioId, LocalDate dataReferencia) {
+    Prontuario prontuario = prontuarioRepository.findById(prontuarioId)
+            .orElseThrow(() -> new RuntimeException("Prontuário não encontrado."));
+
+    Paciente paciente = prontuario.getPaciente();
+    List<Vacina> vacinas = vacinaRepositorio.findByPacienteOrderByDataAplicacaoDesc(paciente);
+    List<EventoSentinela> eventos = eventoSentinelaRepositorio.findByPacienteOrderByDataEventoDesc(paciente);
+
+    return prontuario.gerarResumo(vacinas, eventos, dataReferencia);
+}
 }

@@ -67,4 +67,7 @@ public class Prescricao {
         this.instrucoes = instrucoes;
         this.dataPrescricao = dataPrescricao;
     }
+    /** Indica se a prescrição está ativa no momento. */
+    @Column(nullable = false)
+    private boolean ativa = true;
 }
