@@ -1,7 +1,7 @@
 package com.ProjetoExtensao.Projeto.models;
 
 import jakarta.persistence.*;
-
+import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -16,8 +16,8 @@ import java.time.LocalTime;
  * @author José, Alisson, Esdras, Vini, Arthur
  * @version 2.0
  */
-
-
+@Entity
+@Table(name = "consultas")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

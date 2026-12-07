@@ -1,7 +1,7 @@
 package com.ProjetoExtensao.Projeto.models;
 
 import jakarta.persistence.*;
-
+import lombok.*;
 
 import java.time.LocalDate;
 
@@ -15,8 +15,8 @@ import java.time.LocalDate;
  * @author José, Alisson, Esdras, Vini, Arthur
  * @version 2.0
  */
-
-
+@Entity
+@Table(name = "prescricoes")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

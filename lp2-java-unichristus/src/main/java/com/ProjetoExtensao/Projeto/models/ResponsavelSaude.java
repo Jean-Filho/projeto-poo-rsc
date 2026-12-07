@@ -1,7 +1,7 @@
 package com.ProjetoExtensao.Projeto.models;
 
 import jakarta.persistence.*;
-
+import lombok.*;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -18,8 +18,8 @@ import java.util.ArrayList;
  * @author José, Alisson, Esdras, Vini, Arthur
  * @version 2.0
  */
-
-
+@Entity
+@Table(name = "responsaveis_saude")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
