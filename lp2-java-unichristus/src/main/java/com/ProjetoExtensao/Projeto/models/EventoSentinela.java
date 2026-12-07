@@ -2,7 +2,7 @@ package com.ProjetoExtensao.Projeto.models;
 
 import com.ProjetoExtensao.Projeto.utils.EventosOcorridos;
 import jakarta.persistence.*;
-import lombok.*;
+
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -16,8 +16,8 @@ import java.time.LocalDate;
  * @author José, Alisson, Esdras, Vini, Arthur
  * @version 2.0
  */
-@Entity
-@Table(name = "eventos_sentinelas")
+
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

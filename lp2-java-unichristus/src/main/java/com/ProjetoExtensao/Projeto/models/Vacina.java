@@ -1,7 +1,7 @@
 package com.ProjetoExtensao.Projeto.models;
 
 import jakarta.persistence.*;
-import lombok.*;
+
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -30,8 +30,8 @@ import java.time.LocalDate;
  * @see VacinaService
  * @see VacinaRepositorio
  */
-@Entity
-@Table(name = "vacinas")
+
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

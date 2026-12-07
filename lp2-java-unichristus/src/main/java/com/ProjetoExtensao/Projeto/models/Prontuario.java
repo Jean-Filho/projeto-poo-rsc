@@ -1,7 +1,7 @@
 package com.ProjetoExtensao.Projeto.models;
 
 import jakarta.persistence.*;
-import lombok.*;
+
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
  * @author José, Alisson, Esdras, Vini, Arthur
  * @version 2.0
  */
-@Entity
-@Table(name = "prontuarios")
+
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
