@@ -112,7 +112,7 @@ BEGIN
     JOIN pacientes p ON p.cpf = d.cpf;
 
     INSERT INTO consultas (data, hora, tipo_consulta, responsavel_id, paciente_id, prontuario_id,
-                           motivo_consulta, diagnostico, codigo_cid, anotacoes_medico, encaminhamento)
+                           motivo_consulta, diagnostico, codigocid, anotacoes_medico, encaminhamento)
     SELECT d.data::date, d.hora::time, d.tipo, r.id, p.id, pr.id,
            d.motivo, d.diagnostico, d.cid, d.anotacoes, d.encaminhamento
     FROM (VALUES
